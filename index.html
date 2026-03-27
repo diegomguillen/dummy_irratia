@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Componentes - Estilo Industrial</title>
+    <!-- Usar Montserrat para emular el aspecto estético detectado -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #ED1C24;
+            --dark-color: #000000;
+            --text-color: #333333;
+            --bg-color: #F5F5F5;
+            --white: #FFFFFF;
+            --border-color: #CCCCCC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .header {
+            background-color: var(--white);
+            padding: 20px;
+            border-bottom: 4px solid var(--primary-red);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-weight: 800;
+            color: var(--dark-color);
+            text-transform: uppercase;
+            font-size: 1.5rem;
+        }
+
+        .filters {
+            background-color: var(--white);
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .filter-group input, .filter-group select {
+            padding: 10px;
+            border: 2px solid var(--dark-color);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            /* Botones/Inputs cuadrados como las esquinas rústicas de la revisión */
+            border-radius: 0; 
+            min-width: 200px;
+        }
+
+        .filter-group input:focus, .filter-group select:focus {
+            border-color: var(--primary-red);
+        }
+
+        .table-container {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background-color: var(--dark-color);
+            color: var(--white);
+        }
+
+        th {
+            padding: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .estado-icon {
+            font-size: 1.2rem;
+            display: inline-block;
+            text-align: center;
+            width: 30px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* -------------------------------------------------------------
+           RESPONSIVE: MOBILE LISTVIEW
+           ------------------------------------------------------------- */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header h1 { font-size: 1.2rem; }
+            .filters { flex-direction: column; }
+            .filter-group input, .filter-group select { min-width: 100%; }
+
+            /* Transformar tabla a listview (Tarjetas) */
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+            thead {
+                display: none; /* Ocultar cabeceras reales de tabla */
+            }
+
+            tr {
+                border-left: 4px solid var(--primary-red);
+                border-top: 2px solid var(--dark-color);
+                border-right: 2px solid var(--dark-color);
+                border-bottom: 2px solid var(--dark-color);
+                border-radius: 12px; /* <-- Bordes redondeados añadidos */
+                margin-bottom: 15px;
+                background-color: var(--white);
+                cursor: pointer;
+                
+                /* Grid para formar 1 fila principal con 3 columnas de datos + icono */
+                display: grid;
+                grid-template-columns: 1fr 1.5fr 1fr 40px; 
+                align-items: center;
+                padding: 10px 0;
+            }
+
+            td {
+                display: none; /* Ocultamos todas las celdas por defecto */
+                padding: 5px;
+            }
+
+            /* Simular las cabeceras usando el atributo data-label */
+            td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.65rem;
+                color: var(--text-color);
+                opacity: 0.8;
+                margin-bottom: 4px;
+            }
+
+            /* --- VISTA CONTRAIDA: 1 Fila, 3 Columnas principales --- */
+            tr td:nth-child(1),
+            tr td:nth-child(2),
+            tr td:nth-child(4) {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                grid-row: 1; /* Anclados a la primera fila */
+                border-bottom: none;
+            }
+
+            tr td:nth-child(1) { grid-column: 1; }
+            tr td:nth-child(2) { grid-column: 2; border-left: 1px dashed #eee; border-right: 1px dashed #eee; } 
+            tr td:nth-child(4) { grid-column: 3; }
+
+            td .val {
+                text-align: center;
+                font-size: 0.9rem;
+            }
+
+            .estado-val {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+                text-transform: uppercase;
+                font-weight: 700;
+                font-size: 0.75rem;
+            }
+
+            /* --- INDICADOR DESPLEGABLE (+) --- */
+            tr::after {
+                content: "+";
+                grid-row: 1;
+                grid-column: 4;
+                justify-self: center;
+                font-size: 2rem;
+                font-weight: 400;
+                color: var(--primary-red);
+                transition: transform 0.3s;
+                line-height: 1;
+            }
+
+            tr.expanded::after {
+                content: "−"; /* signo menos verdadero */
+            }
+
+            /* --- VISTA EXPANDIDA: Resto de columnas --- */
+            tr.expanded td {
+                display: flex; /* Muestra el resto de los TDs */
+            }
+
+            /* Formato lista para las columnas secundarias (N Serie, Extra A, Extra B) que caen debajo */
+            tr.expanded td:nth-child(3),
+            tr.expanded td:nth-child(5),
+            tr.expanded td:nth-child(6) {
+                grid-column: 1 / span 4;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                border-top: 1px solid var(--border-color);
+                padding: 12px 15px;
+            }
+
+            tr.expanded td:nth-child(3)::before,
+            tr.expanded td:nth-child(5)::before,
+            tr.expanded td:nth-child(6)::before {
+                margin-bottom: 0;
+                font-size: 0.8rem;
+            }
+
+            tr.expanded td:nth-child(3) .val,
+            tr.expanded td:nth-child(5) .val,
+            tr.expanded td:nth-child(6) .val {
+                text-align: right;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Gestión de Mandos</h1>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="11" width="18" height="11" rx="0" ry="0"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters">
+        <div class="filter-group">
+            <label for="filterEstado">Estado de Grabación</label>
+            <select id="filterEstado">
+                <option value="todos">Todos los estados</option>
+                <option value="bloqueado">🔒 Bloqueado</option>
+                <option value="libre">☐ Libre</option>
+                <option value="grabado">✅ Grabado</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="filterMando">Buscar por N° Mando</label>
+            <input type="text" id="filterMando" placeholder="Ej. M12...">
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-container">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Estado</th>
+                    <th>N° Serie</th>
+                    <th>N° Mando</th>
+                    <th>Dato Extra A</th>
+                    <th>Dato Extra B</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Se poblará con JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Generación de 500 filas de datos Dummy
+        const ALL_DATA = [];
+        const estadosPosibles = ['bloqueado', 'libre', 'grabado'];
+
+        for (let i = 1; i <= 500; i++) {
+            // Seleccionar estado aleatorio para poblar
+            let randomEstado = estadosPosibles[Math.floor(Math.random() * estadosPosibles.length)];
+            
+            ALL_DATA.push({
+                id: i,
+                estado: randomEstado,
+                serie: `SN-${String(10000 + i).slice(1)}`, // SN-0001
+                mando: `M${Math.floor(Math.random() * 100) + 1}`, // M1 a M100
+                dummy1: `Instalacion ${Math.floor(Math.random() * 50)}`,
+                dummy2: `Revisor ${['Carlos', 'Ana', 'Luis', 'Marta'][Math.floor(Math.random() * 4)]}`
+            });
+        }
+
+        // Referencias al DOM
+        const tableBody = document.getElementById('tableBody');
+        const filterEstado = document.getElementById('filterEstado');
+        const filterMando = document.getElementById('filterMando');
+
+        // Renderizado
+        function getIconForEstado(estado) {
+            if (estado === 'bloqueado') return '🔒';
+            if (estado === 'libre') return '☐'; // o ⬜
+            if (estado === 'grabado') return '✅';
+            return '';
+        }
+
+        function renderData(data) {
+            tableBody.innerHTML = '';
+            
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                
+                // Evento para expandir en móvil el listview
+                tr.addEventListener('click', () => {
+                    // Solo toggle si estemos probablemente en vista movil (chequeando ancho ventana es util, pero con css puro el accordion se arma solo)
+                    if (window.innerWidth <= 768) {
+                        tr.classList.toggle('expanded');
+                    }
+                });
+
+                // Construcción de celdas con el data-label para el responsive
+                // El contenido (valor) se envuelve en un span.val para que Flexbox no separe iconos y texto.
+                tr.innerHTML = `
+                    <td data-label="ID"><span class="val">#${item.id}</span></td>
+                    <td data-label="Estado">
+                        <span class="val estado-val">
+                            <span class="estado-icon" aria-label="${item.estado}">
+                                ${getIconForEstado(item.estado)}
+                            </span>
+                            <span>${item.estado}</span>
+                        </span>
+                    </td>
+                    <td data-label="N° Serie"><span class="val">${item.serie}</span></td>
+                    <td data-label="N° Mando"><span class="val">${item.mando}</span></td>
+                    <td data-label="Extra A"><span class="val">${item.dummy1}</span></td>
+                    <td data-label="Extra B"><span class="val">${item.dummy2}</span></td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Funciones de Filtrado
+        function applyFilters() {
+            const estadoVal = filterEstado.value;
+            const mandoStr = filterMando.value.toLowerCase().trim();
+
+            const filtered = ALL_DATA.filter(item => {
+                const matchEstado = estadoVal === 'todos' || item.estado === estadoVal;
+                const matchMando = item.mando.toLowerCase().includes(mandoStr);
+                return matchEstado && matchMando;
+            });
+
+            renderData(filtered);
+        }
+
+        // Listeners de los filtros
+        filterEstado.addEventListener('change', applyFilters);
+        filterMando.addEventListener('keyup', applyFilters);
+
+        // Render inical
+        renderData(ALL_DATA);
+
+    </script>
+</body>
+</html>
